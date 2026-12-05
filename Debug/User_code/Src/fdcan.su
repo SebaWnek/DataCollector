@@ -1,0 +1,6 @@
+../User_code/Src/fdcan.c:12:6:fdcan_init	8	static
+../User_code/Src/fdcan.c:35:6:transmit_error_message	16	static
+../User_code/Src/fdcan.c:44:6:transmit_info_message	16	static
+../User_code/Src/fdcan.c:53:6:transmit_data_message	16	static
+../User_code/Src/fdcan.c:62:6:transmit_message	8	static
+../User_code/Src/fdcan.c:71:6:process_received_message	8	static
