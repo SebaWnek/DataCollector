@@ -1,6 +1,8 @@
-../User_code/Src/encoders.c:34:6:select_encoder	32	static
-../User_code/Src/encoders.c:59:6:encoder_init_all	16	static
-../User_code/Src/encoders.c:69:6:encoder_init	32	static
-../User_code/Src/encoders.c:80:6:encoder_check_status_all	16	static
-../User_code/Src/encoders.c:90:6:encoder_check_status	32	static
-../User_code/Src/encoders.c:116:6:encoder_read_angle_debug	32	static
+../User_code/Src/encoders.c:41:26:select_encoder	40	static
+../User_code/Src/encoders.c:62:6:encoder_init_all	16	static
+../User_code/Src/encoders.c:79:26:encoder_init	48	static
+../User_code/Src/encoders.c:100:6:encoder_check_status_all	16	static
+../User_code/Src/encoders.c:113:6:encoder_check_status	32	static
+../User_code/Src/encoders.c:139:6:encoder_read_angle_debug	32	static
+../User_code/Src/encoders.c:156:6:encoder_read_angle_all	40	static
+../User_code/Src/encoders.c:193:10:encoder_get_buffer_pointer	4	static

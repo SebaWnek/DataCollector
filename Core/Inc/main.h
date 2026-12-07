@@ -75,6 +75,7 @@ void Error_Handler(void);
 #define EVT_FDCAN_RX 0x01 // Event flag for FDCAN RX
 #define EVT_TIM6_UPDATE 0x02 // Event flag for TIM6
 #define EVT_BUTTON_PRESS 0x04 // Event flag for button press
+#define EVT_DEBUG_PRINT 0x08 // Event flag for debug print
 /* USER CODE END Private defines */
 
 #ifdef __cplusplus

@@ -49,6 +49,7 @@ I2C_HandleTypeDef hi2c1;
 I2C_HandleTypeDef hi2c2;
 
 TIM_HandleTypeDef htim6;
+TIM_HandleTypeDef htim7;
 
 /* USER CODE BEGIN PV */
 uint32_t events = 0; // Variable to store events
@@ -61,6 +62,7 @@ static void MX_I2C1_Init(void);
 static void MX_I2C2_Init(void);
 static void MX_TIM6_Init(void);
 static void MX_FDCAN2_Init(void);
+static void MX_TIM7_Init(void);
 /* USER CODE BEGIN PFP */
 
 /* USER CODE END PFP */
@@ -104,7 +106,10 @@ int main(void)
   MX_USB_Device_Init();
   MX_TIM6_Init();
   MX_FDCAN2_Init();
+  MX_TIM7_Init();
   /* USER CODE BEGIN 2 */
+  HAL_TIM_Base_Start_IT(&htim6); // Start TIM6 with interrupt
+  HAL_TIM_Base_Start_IT(&htim7); // Start TIM7 with interrupt
   // @TODO: Initialize FDCAN peripheral when hardware is ready.
   //fdcan_init(); // Initialize FDCAN peripheral
   HAL_GPIO_WritePin(LED_GPIO_Port, LED_Pin, GPIO_PIN_SET); // Turn on the LED to indicate that the system is running
@@ -129,23 +134,38 @@ int main(void)
 		  if(events & EVT_TIM6_UPDATE)
 		  {
 			  events &= ~EVT_TIM6_UPDATE;
-			  // @TODO: Get new data from sensors
+			  encoder_read_angle_all(); // Read the angle of all encoders and store the values in the encoder_buffer
 		  }
+		  /* Disabled as will be done inside ISR for faster response
 		  if(events & EVT_FDCAN_RX)
 		  {
 			  events &= ~EVT_FDCAN_RX;
 			  process_received_message();
 		  }
+		  */
 		  if(events & EVT_BUTTON_PRESS)
 		  {
 			  events &= ~EVT_BUTTON_PRESS;
 			  DEBUG_PRINTF("CM4: Button pressed\n");
+			  //HAL_GPIO_TogglePin(LED_GPIO_Port, LED_Pin); // Toggle the LED state
+			  //encoder_read_angle_debug(); // Read the angle of all encoders and print the values to the debug console
+			  encoder_check_status_all(); // Check the status of all encoders
+		  }
+		  /*
+		   * To be used only while debuging, should be removed in release version
+		   */
+#ifdef DEBUG
+		  if(events & EVT_DEBUG_PRINT)
+		  {
+			  events &= ~EVT_DEBUG_PRINT;
 			  HAL_GPIO_TogglePin(LED_GPIO_Port, LED_Pin); // Toggle the LED state
+			  DEBUG_PRINTF("--------------------\n");
 			  encoder_read_angle_debug(); // Read the angle of all encoders and print the values to the debug console
 		  }
-		  else
+#endif
+			  else
 		  {
-			  DEBUG_PRINTF("CM4: Unknown event: 0x%08X\n", (unsigned int)events);
+			  // DEBUG_PRINTF("CM4: Unknown event: 0x%08X\n", (unsigned int)events);
 		  }
   }
   /* USER CODE END 3 */
@@ -374,6 +394,44 @@ static void MX_TIM6_Init(void)
 }
 
 /**
+  * @brief TIM7 Initialization Function
+  * @param None
+  * @retval None
+  */
+static void MX_TIM7_Init(void)
+{
+
+  /* USER CODE BEGIN TIM7_Init 0 */
+
+  /* USER CODE END TIM7_Init 0 */
+
+  TIM_MasterConfigTypeDef sMasterConfig = {0};
+
+  /* USER CODE BEGIN TIM7_Init 1 */
+
+  /* USER CODE END TIM7_Init 1 */
+  htim7.Instance = TIM7;
+  htim7.Init.Prescaler = 9999;
+  htim7.Init.CounterMode = TIM_COUNTERMODE_UP;
+  htim7.Init.Period = 16999;
+  htim7.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_DISABLE;
+  if (HAL_TIM_Base_Init(&htim7) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  sMasterConfig.MasterOutputTrigger = TIM_TRGO_UPDATE;
+  sMasterConfig.MasterSlaveMode = TIM_MASTERSLAVEMODE_DISABLE;
+  if (HAL_TIMEx_MasterConfigSynchronization(&htim7, &sMasterConfig) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  /* USER CODE BEGIN TIM7_Init 2 */
+
+  /* USER CODE END TIM7_Init 2 */
+
+}
+
+/**
   * @brief GPIO Initialization Function
   * @param None
   * @retval None
@@ -420,6 +478,22 @@ static void MX_GPIO_Init(void)
 }
 
 /* USER CODE BEGIN 4 */
+void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
+{
+	if(htim->Instance == TIM6)
+	{
+		// Set the event flag for TIM6 update
+		events |= EVT_TIM6_UPDATE;
+	}
+#ifdef DEBUG
+	else if(htim->Instance == TIM7)
+	{
+		// Set the event flag for TIM7 update
+		events |= EVT_DEBUG_PRINT;
+	}
+#endif
+}
+
 int _write(int file, char *ptr, int len)
 {
 	(void)file; /* Parameter is not used, suppress unused argument warning */
@@ -440,8 +514,7 @@ void HAL_FDCAN_RxFifo0Callback(FDCAN_HandleTypeDef *hfdcan, uint32_t RxFifo0ITs)
 		}
 		else
 		{
-			// Set the event flag for FDCAN RX
-			events |= EVT_FDCAN_RX;
+			process_received_message(); // Process the received message immediately for faster response
 		}
 		if (HAL_FDCAN_ActivateNotification(hfdcan, FDCAN_IT_RX_FIFO0_NEW_MESSAGE, 0) != HAL_OK)
 		{

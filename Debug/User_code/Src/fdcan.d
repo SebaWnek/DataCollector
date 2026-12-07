@@ -32,7 +32,8 @@ User_code/Src/fdcan.o: ../User_code/Src/fdcan.c \
  ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_pwr.h \
  ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_pwr_ex.h \
  ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_tim.h \
- ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_tim_ex.h
+ ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_tim_ex.h \
+ C:/Users/sebaw/OneDrive/Robotic\ arm/Software/G4/DataCollector/User_code/Inc/encoders.h
 C:/Users/sebaw/OneDrive/Robotic\ arm/Software/G4/DataCollector/User_code/Inc/fdcan.h:
 ../Core/Inc/main.h:
 ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal.h:
@@ -68,3 +69,4 @@ C:/Users/sebaw/OneDrive/Robotic\ arm/Software/G4/DataCollector/User_code/Inc/fdc
 ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_pwr_ex.h:
 ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_tim.h:
 ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_tim_ex.h:
+C:/Users/sebaw/OneDrive/Robotic\ arm/Software/G4/DataCollector/User_code/Inc/encoders.h:
