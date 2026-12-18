@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="780" viewBox="0 0 1400 780" role="img" aria-labelledby="title description">
+  <title id="title">Robot control and logging system overview</title>
+  <desc id="description">The Control App communicates with H7 CM7 over Ethernet UDP and with the C0 over serial. G4 exchanges FDCAN frames with H7 CM4. The H7 forwards structured log and safety/time commands to C0, which stores records in FRAM. G4 debug output is available over USB CDC VCP.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+    <marker id="arrowStart" markerWidth="10" markerHeight="10" refX="2" refY="5" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#334155"/></marker>
+    <style>
+      .title{font:700 28px Arial,sans-serif;fill:#0f172a}.heading{font:700 19px Arial,sans-serif;fill:#0f172a}
+      .body{font:15px Arial,sans-serif;fill:#334155}.small{font:13px Arial,sans-serif;fill:#334155}
+      .card{fill:#fff;stroke:#64748b;stroke-width:2}.group{fill:#f1f5f9;stroke:#475569;stroke-width:2}
+      .line{fill:none;stroke:#334155;stroke-width:2.5;marker-end:url(#arrow)}
+      .both{fill:none;stroke:#334155;stroke-width:2.5;marker-start:url(#arrowStart);marker-end:url(#arrow)}
+      .debug{fill:none;stroke:#64748b;stroke-width:2.5;stroke-dasharray:8 6;marker-end:url(#arrow)}
+      .label{font:600 13px Arial,sans-serif;fill:#1e293b}
+    </style>
+  </defs>
+  <rect width="1400" height="780" fill="#f8fafc"/>
+  <text x="40" y="42" class="title">Robot Control and Logging — System Overview</text>
+
+  <rect x="40" y="270" width="270" height="160" rx="12" class="card"/>
+  <text x="62" y="307" class="heading">Control App</text>
+  <text x="62" y="338" class="body">Live control and telemetry UI</text>
+  <text x="62" y="364" class="body">Human-readable device messages</text>
+  <text x="62" y="390" class="body">Black-box log viewer</text>
+
+  <rect x="40" y="75" width="315" height="160" rx="12" class="card"/>
+  <text x="62" y="112" class="heading">G4 DataCollector</text>
+  <text x="62" y="143" class="body">Samples encoder data</text>
+  <text x="62" y="169" class="body">FDCAN info, errors, typed faults</text>
+  <text x="62" y="195" class="body">Debug printf over USB CDC VCP</text>
+
+  <rect x="40" y="570" width="315" height="110" rx="12" class="card"/>
+  <text x="62" y="608" class="heading">Debug terminal</text>
+  <text x="62" y="638" class="body">G4 VCP output (DEBUG builds only)</text>
+
+  <rect x="465" y="70" width="505" height="465" rx="16" class="group"/>
+  <text x="495" y="108" class="heading">H7 MainBoard</text>
+  <rect x="510" y="135" width="415" height="118" rx="10" class="card"/>
+  <text x="535" y="172" class="heading">CM4</text>
+  <text x="535" y="200" class="body">FDCAN bridge, sensor/PID data</text>
+  <text x="535" y="226" class="body">G4 structured logs forwarded to C0</text>
+
+  <rect x="620" y="286" width="190" height="58" rx="10" class="card"/>
+  <text x="642" y="321" class="body">Shared memory + HSEM</text>
+
+  <rect x="510" y="380" width="415" height="118" rx="10" class="card"/>
+  <text x="535" y="417" class="heading">CM7</text>
+  <text x="535" y="445" class="body">Ethernet, UDP server, dispatcher</text>
+  <text x="535" y="471" class="body">Telemetry, PC messages, H7 logs</text>
+
+  <rect x="1080" y="270" width="280" height="265" rx="12" class="card"/>
+  <text x="1102" y="307" class="heading">C0 SafetyController</text>
+  <text x="1102" y="339" class="body">Power relay and RTC support</text>
+  <text x="1102" y="365" class="body">Receives H7 logs and commands</text>
+  <rect x="1100" y="400" width="240" height="100" rx="8" fill="#ecfdf5" stroke="#16a34a" stroke-width="2"/>
+  <text x="1120" y="436" class="heading">FRAM</text>
+  <text x="1120" y="464" class="body">Up to 1,024 x 32-byte records</text>
+
+  <path d="M355 155 H510" class="both"/>
+  <text x="366" y="128" class="label">FDCAN FD + BRS</text>
+  <text x="365" y="181" class="small">0x001/0x101 text • 0x002 logs</text>
+  <text x="365" y="201" class="small">0x201 sensor • 0x202 request</text>
+
+  <path d="M310 344 H395 V437 H510" class="both"/>
+  <text x="325" y="326" class="label">UDP / Ethernet • port 8000</text>
+  <text x="330" y="461" class="small">68-byte control, telemetry, and text</text>
+
+  <path d="M715 253 V286" class="both"/>
+  <path d="M715 344 V380" class="both"/>
+  <text x="725" y="273" class="small">IPC</text>
+
+  <path d="M925 210 H1000 V320 H1080" class="line"/>
+  <path d="M925 440 H1015 V450 H1080" class="line"/>
+  <text x="977" y="231" class="label">UART4 • 64-byte frames</text>
+  <text x="986" y="253" class="small">logs, power-cut, time</text>
+
+  <path d="M310 420 H385 V720 H1220 V535" class="both"/>
+  <text x="486" y="706" class="label">USART2 / PC serial • 115200 8N1</text>
+  <text x="505" y="744" class="small">16-byte commands • 32-byte log records</text>
+
+  <path d="M198 235 V570" class="debug"/>
+  <text x="58" y="410" class="small">USB CDC VCP</text>
+</svg>

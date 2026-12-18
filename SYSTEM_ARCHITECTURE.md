@@ -4,32 +4,7 @@ This document maps the data and control paths between the G4 DataCollector, H7 M
 
 ## System overview
 
-```mermaid
-flowchart LR
-    App["Control App<br/>Desktop UI, UDP, black-box viewer"]
-    G4["G4 DataCollector<br/>Encoder sampling, FDCAN, debug VCP"]
-    subgraph H7["H7 MainBoard"]
-        CM4["CM4<br/>FDCAN bridge, sensor/PID data"]
-        CM7["CM7<br/>Ethernet, UDP server, command dispatcher"]
-        IPC["Shared memory + HSEM IPC"]
-        CM4 <--> IPC
-        IPC <--> CM7
-    end
-    C0["C0 SafetyController<br/>Power relay, RTC, FRAM logger"]
-    FRAM[("FRAM<br/>up to 1,024 x 32-byte entries")]
-    Robot["Motors, encoders, safety signals"]
-    VCP["USB CDC VCP terminal"]
-
-    App <-->|"UDP / Ethernet<br/>68-byte protocol messages<br/>H7 server port 8000"| CM7
-    G4 <-->|"FDCAN FD + BRS<br/>G4→H7: 0x001 errors, 0x002 typed logs,<br/>0x101 info, 0x201 sensor data<br/>H7→G4: 0x202 data request"| CM4
-    CM4 -->|"UART4<br/>64-byte H7→C0 command frame"| C0
-    C0 -->|"USART2 / PC serial<br/>16-byte commands, 32-byte log entries<br/>115200 8N1"| App
-    C0 --> FRAM
-    FRAM --> C0
-    CM7 -->|"Ethernet/UDP commands and telemetry"| Robot
-    Robot -->|"motor and sensor I/O"| CM4
-    G4 -. "DEBUG_PRINTF in DEBUG build" .-> VCP
-```
+![System overview](docs/diagrams/system-overview.svg)
 
 ### Responsibilities
 
@@ -41,57 +16,13 @@ flowchart LR
 
 ## Live control and telemetry
 
-```mermaid
-sequenceDiagram
-    participant App as Control App
-    participant CM7 as H7 CM7
-    participant CM4 as H7 CM4
-    participant G4 as G4
-    participant HW as Robot hardware
-
-    App->>CM7: UDP control datagram (68 bytes)
-    CM7->>CM7: Decode function code; dispatch command
-    CM7->>HW: Motor, PID, kinematics, or LED operation
-    CM7-->>App: UDP ACK/NACK, info/error, or response
-
-    CM4->>G4: FDCAN 0x202 request for sensor data
-    G4-->>CM4: FDCAN 0x201 encoder/sensor data
-    CM4->>CM4: Update axis positions and control state
-    CM4->>CM7: Telemetry via shared memory + HSEM
-    CM7-->>App: UDP telemetry datagram (68 bytes)
-
-    G4-->>CM4: FDCAN 0x101 info or 0x001 error text
-    CM4->>CM7: Text + CMD_WRITE_INFO / CMD_WRITE_ERROR over IPC
-    CM7-->>App: UDP info/error message
-```
+![Live control and telemetry flow](docs/diagrams/live-control.svg)
 
 The app's UDP socket listens on local port **8000** by default. The H7 CM7 binds its server to port **8000** and captures the app's source address/port as the reply endpoint. The app can fall back to another local port if 8000 is occupied; the H7 must then reply to that captured endpoint.
 
 ## Structured logging and FRAM retrieval
 
-```mermaid
-sequenceDiagram
-    participant G4 as G4
-    participant CM4 as H7 CM4
-    participant CM7 as H7 CM7
-    participant C0 as C0
-    participant FRAM as C0 FRAM
-    participant App as Control App
-
-    G4->>CM4: FDCAN 0x002: 24-byte typed record
-    CM4->>C0: UART4: 64-byte WRITE_LOG frame
-    CM4->>CM7: H7/G4 PC text via shared-memory IPC
-    CM7->>App: UDP info/error text
-
-    CM7->>C0: UART4: 64-byte WRITE_LOG frame (H7-originated record)
-    C0->>FRAM: Decode type and persist 32-byte entry
-
-    App->>C0: USART2/PC serial: 16-byte HANDSHAKE / SEND_LOGS / SEND_LOGS_COUNT / CLEAR_LOGS command
-    C0-->>App: One-byte handshake response, or stream of 32-byte log entries
-    C0->>FRAM: Read/clear requested records
-    FRAM-->>C0: Stored records
-    C0-->>App: 32-byte entries; app decodes and displays typed details
-```
+![Structured logging and FRAM retrieval flow](docs/diagrams/logging-and-fram.svg)
 
 The same append-only log type values and payload layouts are shared by the G4, H7, and C0:
 
@@ -105,16 +36,7 @@ Structured records carry a 20-byte payload area. The on-wire FRAM entry is 32 by
 
 ## C0 safety and time paths
 
-```mermaid
-flowchart LR
-    H7["H7 CM4 / CM7"] -->|"UART4: CUT_POWER + source/reason"| C0["C0"]
-    H7 -->|"UART4: SET_TIME"| C0
-    Signals["H7/G4 alarm inputs<br/>and emergency-stop input"] --> C0
-    C0 --> Relay["Power relay"]
-    C0 --> RTC["RTC + external DS3231"]
-    C0 -->|"Log power-cut / emergency-stop records"| FRAM[("FRAM")]
-    C0 -->|"Log read/clear commands and returned entries"| App["Control App"]
-```
+![C0 safety and time paths](docs/diagrams/c0-safety-time.svg)
 
 ## Interface and protocol reference
 

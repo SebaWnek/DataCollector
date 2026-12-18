@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="560" viewBox="0 0 1400 560" role="img" aria-labelledby="title description">
+  <title id="title">Live control and telemetry flow</title>
+  <desc id="description">UDP control messages pass from the Control App to H7 CM7 for dispatch. H7 CM4 requests sensor data from G4 over FDCAN, updates control state, and sends telemetry through shared-memory IPC to CM7. G4 info and error text also pass through CM4 and CM7 to the app.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+    <marker id="arrowStart" markerWidth="10" markerHeight="10" refX="2" refY="5" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#334155"/></marker>
+    <style>
+      .title{font:700 27px Arial,sans-serif;fill:#0f172a}.head{font:700 19px Arial,sans-serif;fill:#0f172a}
+      .body{font:15px Arial,sans-serif;fill:#334155}.small{font:13px Arial,sans-serif;fill:#334155}
+      .card{fill:#fff;stroke:#64748b;stroke-width:2}.group{fill:#f1f5f9;stroke:#475569;stroke-width:2}
+      .line{fill:none;stroke:#334155;stroke-width:2.5;marker-end:url(#arrow)}
+      .both{fill:none;stroke:#334155;stroke-width:2.5;marker-start:url(#arrowStart);marker-end:url(#arrow)}
+      .label{font:600 14px Arial,sans-serif;fill:#1e293b}
+    </style>
+  </defs>
+  <rect width="1400" height="560" fill="#f8fafc"/>
+  <text x="40" y="43" class="title">Live Control and Telemetry</text>
+
+  <rect x="45" y="180" width="250" height="145" rx="12" class="card"/>
+  <text x="70" y="219" class="head">Control App</text>
+  <text x="70" y="250" class="body">Sends control commands</text>
+  <text x="70" y="277" class="body">Displays telemetry/messages</text>
+
+  <rect x="400" y="70" width="430" height="420" rx="16" class="group"/>
+  <text x="430" y="108" class="head">H7 MainBoard</text>
+  <rect x="440" y="135" width="350" height="130" rx="10" class="card"/>
+  <text x="465" y="174" class="head">CM4</text>
+  <text x="465" y="205" class="body">FDCAN bridge and sensor data</text>
+  <text x="465" y="233" class="body">Updates axis/PID state</text>
+  <rect x="520" y="295" width="190" height="52" rx="9" class="card"/>
+  <text x="543" y="328" class="body">IPC: shared memory + HSEM</text>
+  <rect x="440" y="377" width="350" height="92" rx="10" class="card"/>
+  <text x="465" y="415" class="head">CM7</text>
+  <text x="465" y="444" class="body">UDP server and command dispatcher</text>
+
+  <rect x="970" y="180" width="260" height="145" rx="12" class="card"/>
+  <text x="995" y="219" class="head">G4 DataCollector</text>
+  <text x="995" y="250" class="body">Samples encoders</text>
+  <text x="995" y="277" class="body">Responds to sensor request</text>
+
+  <rect x="970" y="385" width="260" height="100" rx="12" class="card"/>
+  <text x="995" y="423" class="head">Robot controls</text>
+  <text x="995" y="452" class="body">Motors, PID, kinematics, LEDs</text>
+
+  <path d="M295 225 H365 V420 H440" class="both"/>
+  <text x="300" y="205" class="label">UDP :8000 • 68 bytes</text>
+  <text x="304" y="448" class="small">control / ACK-NACK / telemetry</text>
+
+  <path d="M830 203 H970" class="both"/>
+  <text x="835" y="178" class="label">FDCAN FD + BRS</text>
+  <text x="837" y="228" class="small">0x202 request / 0x201 sensor</text>
+  <text x="837" y="250" class="small">0x001 error / 0x101 info</text>
+
+  <path d="M615 265 V295" class="both"/>
+  <path d="M615 347 V377" class="both"/>
+  <text x="625" y="285" class="small">telemetry / text events</text>
+
+  <path d="M790 422 H970" class="line"/>
+  <text x="813" y="402" class="small">dispatched control</text>
+
+  <rect x="400" y="515" width="830" height="28" rx="6" fill="#e2e8f0"/>
+  <text x="420" y="535" class="small">Info/error text is forwarded G4 → CM4 → CM7 → app; structured G4 fault records use the separate H7-to-C0 logging path.</text>
+</svg>

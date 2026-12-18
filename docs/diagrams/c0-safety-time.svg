@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="450" viewBox="0 0 1200 450" role="img" aria-labelledby="title description">
+  <title id="title">C0 safety and time paths</title>
+  <desc id="description">H7 sends cut-power requests and time updates to C0 over UART4. Safety inputs also feed C0. C0 controls the power relay, maintains RTC and DS3231 time, and stores safety events in FRAM.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+    <style>
+      .title{font:700 26px Arial,sans-serif;fill:#0f172a}.head{font:700 18px Arial,sans-serif;fill:#0f172a}
+      .body{font:15px Arial,sans-serif;fill:#334155}.small{font:13px Arial,sans-serif;fill:#334155}
+      .card{fill:#fff;stroke:#64748b;stroke-width:2}.group{fill:#f1f5f9;stroke:#475569;stroke-width:2}
+      .line{fill:none;stroke:#334155;stroke-width:2.5;marker-end:url(#arrow)}
+      .label{font:600 13px Arial,sans-serif;fill:#1e293b}
+    </style>
+  </defs>
+  <rect width="1200" height="450" fill="#f8fafc"/>
+  <text x="35" y="42" class="title">C0 Safety and Time Paths</text>
+
+  <rect x="35" y="125" width="235" height="125" rx="11" class="card"/>
+  <text x="58" y="164" class="head">H7 MainBoard</text>
+  <text x="58" y="194" class="body">CM4 / CM7 producers</text>
+  <text x="58" y="221" class="small">Cut power • set time</text>
+
+  <rect x="355" y="90" width="410" height="220" rx="14" class="group"/>
+  <text x="380" y="128" class="head">C0 SafetyController</text>
+  <text x="380" y="164" class="body">Receives UART commands and safety inputs</text>
+  <text x="380" y="192" class="body">Logs power-cut and emergency-stop events</text>
+  <text x="380" y="220" class="body">Updates internal RTC and DS3231</text>
+  <text x="380" y="260" class="small">FRAM stores persistent 32-byte log records</text>
+
+  <rect x="35" y="295" width="235" height="90" rx="11" class="card"/>
+  <text x="58" y="332" class="head">Safety inputs</text>
+  <text x="58" y="360" class="small">H7/G4 alarms • emergency stop</text>
+
+  <rect x="900" y="75" width="255" height="90" rx="11" class="card"/>
+  <text x="925" y="113" class="head">Power relay</text>
+  <text x="925" y="141" class="body">Switched by C0</text>
+
+  <rect x="900" y="205" width="255" height="90" rx="11" class="card"/>
+  <text x="925" y="243" class="head">RTC + DS3231</text>
+  <text x="925" y="271" class="body">Time source / backup</text>
+
+  <rect x="485" y="350" width="280" height="70" rx="10" fill="#ecfdf5" stroke="#16a34a" stroke-width="2"/>
+  <text x="510" y="380" class="head">FRAM log records</text>
+  <text x="510" y="405" class="small">Power cut • emergency stop • device logs</text>
+
+  <path d="M270 185 H355" class="line"/>
+  <text x="278" y="163" class="label">UART4 • 64 bytes</text>
+  <path d="M270 340 H320 V280 H355" class="line"/>
+  <path d="M765 145 H900" class="line"/>
+  <text x="783" y="124" class="small">CUT_POWER</text>
+  <path d="M765 240 H900" class="line"/>
+  <text x="783" y="220" class="small">SET_TIME</text>
+  <path d="M560 310 V350" class="line"/>
+</svg>
