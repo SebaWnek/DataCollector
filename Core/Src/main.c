@@ -108,10 +108,9 @@ int main(void)
   MX_FDCAN2_Init();
   MX_TIM7_Init();
   /* USER CODE BEGIN 2 */
+  fdcan_init(); // Start FDCAN logging and sensor-data communication
   HAL_TIM_Base_Start_IT(&htim6); // Start TIM6 with interrupt
   HAL_TIM_Base_Start_IT(&htim7); // Start TIM7 with interrupt
-  // @TODO: Initialize FDCAN peripheral when hardware is ready.
-  //fdcan_init(); // Initialize FDCAN peripheral
   HAL_GPIO_WritePin(LED_GPIO_Port, LED_Pin, GPIO_PIN_SET); // Turn on the LED to indicate that the system is running
   HAL_Delay(1000); // Wait for 1 second
   HAL_GPIO_WritePin(LED_GPIO_Port, LED_Pin, GPIO_PIN_RESET); // Turn off the LED after 1 second
@@ -119,7 +118,8 @@ int main(void)
   encoder_check_status_all(); // Check the status of all encoders
   encoder_read_angle_debug(); // Read the angle of all encoders and print the values to the debug console
 
-  DEBUG_PRINTF("G4: System initialized\n"); // Print a message to indicate that the system is initialized
+  DEBUG_PRINTF("G4: System initialized\n");
+  write_info_message("G4: System initialized\n");
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -147,6 +147,7 @@ int main(void)
 		  {
 			  events &= ~EVT_BUTTON_PRESS;
 			  DEBUG_PRINTF("CM4: Button pressed\n");
+			  write_info_message("CM4: Button pressed\n");
 			  //HAL_GPIO_TogglePin(LED_GPIO_Port, LED_Pin); // Toggle the LED state
 			  //encoder_read_angle_debug(); // Read the angle of all encoders and print the values to the debug console
 			  encoder_check_status_all(); // Check the status of all encoders
@@ -160,12 +161,12 @@ int main(void)
 			  events &= ~EVT_DEBUG_PRINT;
 			  HAL_GPIO_TogglePin(LED_GPIO_Port, LED_Pin); // Toggle the LED state
 			  DEBUG_PRINTF("--------------------\n");
+			  write_info_message("--------------------\n");
 			  encoder_read_angle_debug(); // Read the angle of all encoders and print the values to the debug console
 		  }
 #endif
 			  else
 		  {
-			  // DEBUG_PRINTF("CM4: Unknown event: 0x%08X\n", (unsigned int)events);
 		  }
   }
   /* USER CODE END 3 */
